@@ -75,10 +75,15 @@ class _HomePageState extends State<HomePage> {
     final qty = menu.minOrder < 1 ? 1 : menu.minOrder;
     CartService.instance.add(menu, qty);
 
+    // Notifikasi diangkat di atas bar keranjang supaya tidak saling menutupi.
+    final width = MediaQuery.sizeOf(context).width;
+    final side = width > 700 ? (width - 520) / 2 : 16.0;
+
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
+        margin: EdgeInsets.fromLTRB(side, 0, side, 92),
         content: Text('${menu.name} ($qty porsi) masuk keranjang'),
         action: SnackBarAction(
           label: 'Lihat',
@@ -297,6 +302,7 @@ class _HeroBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      // Container inilah yang memotong lingkaran dekorasi mengikuti sudut membulat.
       clipBehavior: Clip.antiAlias,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
@@ -308,16 +314,17 @@ class _HeroBanner extends StatelessWidget {
         ),
       ),
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
           Positioned(
-            right: -34,
-            top: -34,
-            child: _Circle(size: 130, color: Colors.white.withValues(alpha: 0.08)),
+            right: -56,
+            top: -56,
+            child: _Circle(size: 140, color: Colors.white.withValues(alpha: 0.08)),
           ),
           Positioned(
-            right: 40,
-            bottom: -46,
-            child: _Circle(size: 110, color: kAccent.withValues(alpha: 0.28)),
+            right: 20,
+            bottom: -68,
+            child: _Circle(size: 120, color: kAccent.withValues(alpha: 0.28)),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

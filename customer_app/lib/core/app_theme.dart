@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_background.dart';
 
 // ---------- Palet warna ----------
 const Color kCream = Color(0xFFFAF6EE);
@@ -38,9 +39,17 @@ ThemeData buildAppTheme() {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: kCream,
+    // Transparan supaya gambar latar (AppBackground) terlihat di semua halaman.
+    scaffoldBackgroundColor: Colors.transparent,
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final platform in TargetPlatform.values)
+          platform: const AppPageTransitionsBuilder(),
+      },
+    ),
     appBarTheme: const AppBarTheme(
-      backgroundColor: kCream,
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       foregroundColor: kTextDark,
       elevation: 0,
       scrolledUnderElevation: 0,
