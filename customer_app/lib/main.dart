@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'core/app_theme.dart';
+import 'core/brand.dart';
 import 'firebase_options.dart';
 import 'auth_gate.dart';
 
@@ -19,13 +21,9 @@ class KateringApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Katering',
+      title: kAppName,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF8FA98B), // hijau sage
-        scaffoldBackgroundColor: const Color(0xFFFAF6EE), // krem
-        useMaterial3: true,
-      ),
+      theme: buildAppTheme(),
       home: const AuthGate(),
     );
   }
