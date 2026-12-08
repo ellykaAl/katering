@@ -13,9 +13,9 @@ const String kHeroSubtitle =
 const String kBackgroundAsset = 'assets/images/background.jpg';
 
 /// Warna lapisan tipis di atas gambar, supaya teks di atas latar tetap terbaca.
-const Color kBackgroundTint = Color(0xFFFAF6EE);
+const Color kBackgroundTint = Color(0xFFF4F7FC);
 
 /// Ketebalan lapisan itu: 0.0 = gambar tampil penuh, 1.0 = gambar tertutup
-/// total (jadi krem polos). Naikkan kalau teks sulit dibaca, turunkan kalau
+/// total (jadi putih kebiruan polos). Naikkan kalau teks sulit dibaca, turunkan kalau
 /// ingin gambarnya lebih terlihat.
 const double kBackgroundOverlayOpacity = 0.3;

@@ -2,18 +2,18 @@ import 'package:flutter/material.dart';
 import 'app_background.dart';
 
 // ---------- Palet warna ----------
-const Color kCream = Color(0xFFFAF6EE);
+const Color kCream = Color(0xFFF4F7FC);
 const Color kSurface = Colors.white;
-const Color kPrimary = Color(0xFF5B7A57); // hijau sage tua
-const Color kPrimaryDark = Color(0xFF3F5A3C);
-const Color kSageLight = Color(0xFFE3EBE1);
-const Color kSage50 = Color(0xFFF3F6F2);
-const Color kAccent = Color(0xFFE08A4F); // oranye lembut
-const Color kAccentLight = Color(0xFFFCEBDD);
-const Color kTextDark = Color(0xFF2B2A27);
-const Color kTextMuted = Color(0xFF6B675F);
-const Color kBorder = Color(0xFFEBE4D6);
-const Color kBorderStrong = Color(0xFFD5CDBB);
+const Color kPrimary = Color(0xFF4A6491); // biru denim
+const Color kPrimaryDark = Color(0xFF324668);
+const Color kSageLight = Color(0xFFDEE7F6);
+const Color kSage50 = Color(0xFFF2F5FB);
+const Color kAccent = Color(0xFFD9607E); // pink, senada dengan latar
+const Color kAccentLight = Color(0xFFFCE4EA);
+const Color kTextDark = Color(0xFF252B3A);
+const Color kTextMuted = Color(0xFF636B7D);
+const Color kBorder = Color(0xFFE0E6F1);
+const Color kBorderStrong = Color(0xFFC5CFE0);
 
 ThemeData buildAppTheme() {
   final scheme = ColorScheme.fromSeed(
@@ -27,7 +27,7 @@ ThemeData buildAppTheme() {
     secondary: kAccent,
     onSecondary: Colors.white,
     secondaryContainer: kAccentLight,
-    onSecondaryContainer: const Color(0xFF7A3E12),
+    onSecondaryContainer: const Color(0xFF8A2846),
     surface: kSurface,
     onSurface: kTextDark,
     surfaceContainerLow: kSurface,

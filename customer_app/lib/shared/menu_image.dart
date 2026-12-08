@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 class MenuImage extends StatelessWidget {
+  /// Link foto (http...) atau lokasi file di assets (assets/...).
   final String url;
   final BoxFit fit;
 
@@ -15,6 +16,16 @@ class MenuImage extends StatelessWidget {
     );
 
     if (url.isEmpty) return placeholder;
+
+    if (url.startsWith('assets/')) {
+      return Image.asset(
+        url,
+        fit: fit,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) => placeholder,
+      );
+    }
 
     return Image.network(
       url,

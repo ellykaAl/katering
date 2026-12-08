@@ -41,9 +41,21 @@ class Menu {
       name: d['name'] ?? '',
       description: d['description'] ?? '',
       price: (d['price'] as num?)?.toInt() ?? 0,
-      imageUrl: d['imageUrl'] ?? '',
+      imageUrl: _pilihFoto(d['imageUrl'] ?? '', d['name'] ?? ''),
       isAvailable: d['isAvailable'] ?? false,
       minOrder: (d['minOrder'] as num?)?.toInt() ?? 1,
     );
+  }
+
+  /// Kalau admin mengisi link foto, link itu yang dipakai. Kalau kosong, foto
+  /// diambil dari assets sesuai nama menu.
+  /// Contoh: "Es Teh Manis" -> assets/images/es_teh_manis.jpg
+  static String _pilihFoto(String url, String name) {
+    if (url.trim().isNotEmpty) return url.trim();
+    final file = name
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    return file.isEmpty ? '' : 'assets/images/$file.jpg';
   }
 }
