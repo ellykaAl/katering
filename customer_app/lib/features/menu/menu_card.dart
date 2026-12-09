@@ -5,7 +5,7 @@ import '../../shared/app_widgets.dart';
 import '../../shared/menu_image.dart';
 import 'menu_model.dart';
 
-/// Kartu menu di beranda: foto, nama, deskripsi, harga, dan tombol "Tambah".
+/// Kartu menu di beranda: foto, nama, harga, dan tombol tambah cepat.
 class MenuCard extends StatelessWidget {
   final Menu menu;
   final VoidCallback onTap;
@@ -21,6 +21,7 @@ class MenuCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final minQty = menu.minOrder < 1 ? 1 : menu.minOrder;
+    final available = menu.isAvailable;
 
     return AppCard(
       padding: EdgeInsets.zero,
@@ -29,20 +30,31 @@ class MenuCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AspectRatio(
-            aspectRatio: 1.2,
+            aspectRatio: 1.3,
             child: Stack(
               fit: StackFit.expand,
               children: [
                 MenuImage(url: menu.imageUrl),
-                if (!menu.isAvailable)
+                if (!available)
                   Container(
-                    color: Colors.black54,
+                    color: Colors.black38,
                     alignment: Alignment.center,
-                    child: const Text(
-                      'Tidak tersedia',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black54,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'Tidak tersedia',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                        ),
                       ),
                     ),
                   ),
@@ -51,7 +63,7 @@ class MenuCard extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+              padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -59,55 +71,52 @@ class MenuCard extends StatelessWidget {
                     menu.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
+                    style: TextStyle(
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w700,
-                      color: kTextDark,
+                      color: available ? kTextDark : kTextMuted,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    menu.description.isEmpty
-                        ? 'Min. pesan $minQty porsi'
-                        : menu.description,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12.5, color: kTextMuted),
-                  ),
-                  const Spacer(),
-                  Text(
-                    formatRupiah(menu.price),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: kPrimary,
-                    ),
-                  ),
+                  const SizedBox(height: 1),
                   Text(
                     'Min. $minQty porsi',
                     style: const TextStyle(fontSize: 11.5, color: kTextMuted),
                   ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    child: Tooltip(
-                      message: 'Tambah $minQty porsi ke keranjang',
-                      child: FilledButton.tonalIcon(
-                        onPressed: menu.isAvailable ? onQuickAdd : null,
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 38),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          backgroundColor: kSageLight,
-                          foregroundColor: kPrimaryDark,
-                          textStyle: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13.5,
+                  const Spacer(),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          formatRupiah(menu.price),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: available ? kPrimaryDark : kTextMuted,
                           ),
                         ),
-                        icon: const Icon(Icons.add_shopping_cart, size: 17),
-                        label: Text(menu.isAvailable ? 'Tambah' : 'Habis'),
                       ),
-                    ),
+                      Tooltip(
+                        message: 'Tambah $minQty porsi ke keranjang',
+                        child: Material(
+                          color: available ? kPrimary : Colors.black12,
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: available ? onQuickAdd : null,
+                            child: const Padding(
+                              padding: EdgeInsets.all(7),
+                              child: Icon(
+                                Icons.add,
+                                size: 20,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

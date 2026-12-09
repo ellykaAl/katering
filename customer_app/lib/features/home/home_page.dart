@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/app_theme.dart';
 import '../../core/brand.dart';
-import '../../core/constants.dart';
 import '../../shared/app_widgets.dart';
 import '../account/profile_service.dart';
 import '../cart/cart_button.dart';
@@ -62,6 +61,14 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  void _showAll() {
+    _search.clear();
+    setState(() {
+      _query = '';
+      _selectedCategoryId = null;
+    });
+  }
+
   bool _matches(Menu m) {
     if (_selectedCategoryId != null && m.categoryId != _selectedCategoryId) {
       return false;
@@ -96,6 +103,14 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  void _showNotifications() {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Belum ada notifikasi')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -103,58 +118,72 @@ class _HomePageState extends State<HomePage> {
         bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1100),
+            constraints: const BoxConstraints(maxWidth: 1300),
             // Satu StreamBuilder untuk seluruh halaman, supaya jumlah menu per
             // kategori dan daftar menu memakai data yang sama.
             child: StreamBuilder<List<Menu>>(
               stream: _menus,
               builder: (context, snap) {
-                final allMenus = snap.data ?? const <Menu>[];
-
                 return CustomScrollView(
                   slivers: [
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                        child: _HeroHeader(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: _TopBar(
                           profile: _profile,
                           firstName: _firstName,
                           search: _search,
-                          query: _query,
+                          showClear: _query.isNotEmpty,
                           onQueryChanged: (v) =>
                               setState(() => _query = v.trim().toLowerCase()),
                           onClear: () {
                             _search.clear();
                             setState(() => _query = '');
                           },
-                          onOrder: _scrollToMenu,
+                          onBell: _showNotifications,
                         ),
+                      ),
+                    ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                        child: _HeroBanner(onOrder: _scrollToMenu),
                       ),
                     ),
                     const SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(16, 28, 16, 0),
-                        child: _HowToOrder(),
+                        padding: EdgeInsets.fromLTRB(16, 14, 16, 0),
+                        child: _FeatureRow(),
                       ),
                     ),
                     SliverToBoxAdapter(
-                      child: Padding(
+                      child: Container(
                         key: _menuSectionKey,
-                        padding: const EdgeInsets.fromLTRB(16, 32, 16, 4),
-                        child: const SectionHeader(
-                          title: 'Kategori',
-                          subtitle: 'Pilih jenis hidangan yang kamu cari',
-                        ),
+                        child: _buildCategoryPills(snap.data ?? const []),
                       ),
                     ),
-                    SliverToBoxAdapter(child: _buildCategoryTiles(allMenus)),
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                        child: const SectionHeader(
-                          title: 'Menu Kami',
-                          subtitle:
-                              'Pilih makanan favoritmu, atur jadwal saat checkout',
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                        child: Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                'Menu Pilihan',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  color: kTextDark,
+                                ),
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: _showAll,
+                              iconAlignment: IconAlignment.end,
+                              icon: const Icon(Icons.arrow_forward, size: 18),
+                              label: const Text('Lihat semua'),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -169,29 +198,27 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildCategoryTiles(List<Menu> allMenus) {
+  Widget _buildCategoryPills(List<Menu> allMenus) {
     return StreamBuilder<List<Category>>(
       stream: _categories,
       builder: (context, snap) {
         final categories = snap.data ?? [];
         return SizedBox(
-          height: 120,
+          height: 66,
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             children: [
-              _CategoryTile(
+              _CategoryPill(
                 icon: Icons.grid_view_rounded,
                 label: 'Semua',
-                count: allMenus.length,
                 selected: _selectedCategoryId == null,
                 onTap: () => setState(() => _selectedCategoryId = null),
               ),
               for (final c in categories)
-                _CategoryTile(
+                _CategoryPill(
                   icon: _iconForCategory(c.name),
                   label: c.name,
-                  count: allMenus.where((m) => m.categoryId == c.id).length,
                   selected: _selectedCategoryId == c.id,
                   onTap: () => setState(() => _selectedCategoryId = c.id),
                 ),
@@ -209,7 +236,9 @@ class _HomePageState extends State<HomePage> {
     if (n.contains('minum') || n.contains('drink')) {
       return Icons.local_drink_outlined;
     }
-    if (n.contains('nasi')) return Icons.rice_bowl_outlined;
+    if (n.contains('nasi') || n.contains('makan')) {
+      return Icons.rice_bowl_outlined;
+    }
     if (n.contains('snack') || n.contains('kue') || n.contains('camil')) {
       return Icons.bakery_dining_outlined;
     }
@@ -252,10 +281,10 @@ class _HomePageState extends State<HomePage> {
     return SliverLayoutBuilder(
       builder: (context, constraints) {
         final available = constraints.crossAxisExtent - 32;
-        final columns = math.max(2, (available / 220).floor());
+        final columns = math.max(2, (available / 190).floor());
         const spacing = 14.0;
         final cardWidth = (available - spacing * (columns - 1)) / columns;
-        final extent = cardWidth / 1.2 + 164;
+        final extent = cardWidth / 1.3 + 100;
 
         return SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
@@ -286,226 +315,140 @@ class _HomePageState extends State<HomePage> {
 }
 
 // ---------------------------------------------------------------------------
-// Header biru bergelombang + kolom pencarian
+// Bar atas: sapaan, pencarian, lonceng, keranjang
 // ---------------------------------------------------------------------------
 
-class _HeroHeader extends StatelessWidget {
+class _TopBar extends StatelessWidget {
   final Stream<UserProfile?> profile;
   final String Function(UserProfile?) firstName;
   final TextEditingController search;
-  final String query;
+  final bool showClear;
   final ValueChanged<String> onQueryChanged;
   final VoidCallback onClear;
-  final VoidCallback onOrder;
+  final VoidCallback onBell;
 
-  const _HeroHeader({
+  const _TopBar({
     required this.profile,
     required this.firstName,
     required this.search,
-    required this.query,
+    required this.showClear,
     required this.onQueryChanged,
     required this.onClear,
-    required this.onOrder,
+    required this.onBell,
   });
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final wide = constraints.maxWidth > 560;
-
-        return Stack(
+    final greeting = StreamBuilder<UserProfile?>(
+      stream: profile,
+      builder: (context, snap) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Ruang 28px di bawah untuk separuh bagian kolom pencarian.
-            Padding(
-              padding: const EdgeInsets.only(bottom: 28),
-              child: ClipPath(
-                clipper: _WaveClipper(),
-                child: Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.fromLTRB(22, 16, 22, wide ? 78 : 70),
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [kPrimaryDark, kPrimary, kPrimaryLight],
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    'Halo, ${firstName(snap.data)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: kTextDark,
                     ),
                   ),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned(
-                        right: -60,
-                        top: -70,
-                        child: _Circle(
-                          size: 170,
-                          color: Colors.white.withValues(alpha: 0.10),
-                        ),
-                      ),
-                      Positioned(
-                        right: 90,
-                        bottom: -50,
-                        child: _Circle(
-                          size: 110,
-                          color: kAccent.withValues(alpha: 0.30),
-                        ),
-                      ),
-                      if (wide)
-                        Positioned(
-                          right: 36,
-                          top: 40,
-                          child: Container(
-                            width: 150,
-                            height: 150,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.16),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.ramen_dining,
-                              size: 76,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      _buildContent(context, wide),
-                    ],
-                  ),
                 ),
-              ),
+                const SizedBox(width: 6),
+                const Icon(
+                  Icons.waving_hand,
+                  size: 22,
+                  color: Color(0xFFF5B83D),
+                ),
+              ],
             ),
-            Positioned(
-              left: 20,
-              right: 20,
-              bottom: 0,
-              child: _SearchField(
-                controller: search,
-                showClear: query.isNotEmpty,
-                onChanged: onQueryChanged,
-                onClear: onClear,
-              ),
+            const Text(
+              'Mau pesan menu apa hari ini?',
+              style: TextStyle(color: kTextMuted, fontSize: 13.5),
             ),
           ],
         );
       },
     );
-  }
 
-  Widget _buildContent(BuildContext context, bool wide) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: StreamBuilder<UserProfile?>(
-                stream: profile,
-                builder: (context, snap) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Halo, ${firstName(snap.data)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const Text(
-                        'Mau pesan apa hari ini?',
-                        style: TextStyle(color: Colors.white70, fontSize: 12.5),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-            // Lingkaran putih supaya ikon keranjang terlihat di atas biru.
-            Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-              ),
-              child: const CartButton(),
-            ),
-          ],
-        ),
-        const SizedBox(height: 22),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.18),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: const Text(
-            'Pre-order · Antar ke alamatmu',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-            ),
+        _IconBox(
+          child: IconButton(
+            tooltip: 'Notifikasi',
+            icon: const Icon(Icons.notifications_none_rounded),
+            onPressed: onBell,
           ),
         ),
-        const SizedBox(height: 12),
-        ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: wide ? 520 : double.infinity),
-          child: Text(
-            kTagline,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: wide ? 32 : 25,
-              height: 1.2,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: wide ? 520 : double.infinity),
-          child: const Text(
-            kHeroSubtitle,
-            style: TextStyle(color: Colors.white70, height: 1.4),
-          ),
-        ),
-        const SizedBox(height: 16),
-        FilledButton.icon(
-          onPressed: onOrder,
-          style: FilledButton.styleFrom(
-            backgroundColor: Colors.white,
-            foregroundColor: kPrimaryDark,
-          ),
-          icon: const Icon(Icons.restaurant_menu, size: 18),
-          label: const Text('Lihat Menu'),
-        ),
+        const SizedBox(width: 12),
+        const _IconBox(child: CartButton()),
       ],
+    );
+
+    final searchField = _SearchField(
+      controller: search,
+      showClear: showClear,
+      onChanged: onQueryChanged,
+      onClear: onClear,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 820) {
+          return Row(
+            children: [
+              Expanded(child: greeting),
+              const SizedBox(width: 16),
+              SizedBox(width: 400, child: searchField),
+              const SizedBox(width: 16),
+              actions,
+            ],
+          );
+        }
+        return Column(
+          children: [
+            Row(children: [Expanded(child: greeting), actions]),
+            const SizedBox(height: 12),
+            searchField,
+          ],
+        );
+      },
     );
   }
 }
 
-/// Bentuk header: sudut atas membulat, sisi bawah bergelombang.
-class _WaveClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size size) {
-    const r = 28.0;
-    final w = size.width;
-    final h = size.height;
+/// Kotak putih membulat untuk tombol ikon di bar atas.
+class _IconBox extends StatelessWidget {
+  final Widget child;
 
-    return Path()
-      ..moveTo(0, r)
-      ..quadraticBezierTo(0, 0, r, 0)
-      ..lineTo(w - r, 0)
-      ..quadraticBezierTo(w, 0, w, r)
-      ..lineTo(w, h - 34)
-      ..quadraticBezierTo(w * 0.75, h + 6, w * 0.5, h - 22)
-      ..quadraticBezierTo(w * 0.25, h - 50, 0, h - 16)
-      ..close();
+  const _IconBox({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 50,
+      height: 50,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: kPrimaryDark.withValues(alpha: 0.10),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Center(child: child),
+    );
   }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
 class _SearchField extends StatelessWidget {
@@ -524,18 +467,18 @@ class _SearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide(color: color),
         );
 
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: kPrimaryDark.withValues(alpha: 0.18),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
+            color: kPrimaryDark.withValues(alpha: 0.10),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -553,13 +496,215 @@ class _SearchField extends StatelessWidget {
                 )
               : null,
           filled: true,
-          fillColor: Colors.white,
+          fillColor: Colors.white.withValues(alpha: 0.92),
           contentPadding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          border: border(kBorder),
-          enabledBorder: border(kBorder),
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+          border: border(Colors.white),
+          enabledBorder: border(Colors.white),
           focusedBorder: border(kPrimary),
         ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Banner biru dengan foto dari assets
+// ---------------------------------------------------------------------------
+
+class _HeroBanner extends StatelessWidget {
+  final VoidCallback onOrder;
+
+  const _HeroBanner({required this.onOrder});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 720;
+
+        final text = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.auto_awesome, size: 15, color: Colors.white),
+                  SizedBox(width: 6),
+                  Text(
+                    'Pre-order · Antar ke alamatmu',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              kTagline,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: wide ? 38 : 27,
+                height: 1.12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              kHeroSubtitle,
+              style: TextStyle(color: Colors.white, height: 1.4, fontSize: 14.5),
+            ),
+            const SizedBox(height: 18),
+            FilledButton(
+              onPressed: onOrder,
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: kPrimaryDark,
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Lihat Menu'),
+                  SizedBox(width: 8),
+                  Icon(Icons.arrow_forward, size: 18),
+                ],
+              ),
+            ),
+          ],
+        );
+
+        // Foto banner. Ganti file di assets (lihat kBannerAsset di brand.dart).
+        final image = Image.asset(
+          kBannerAsset,
+          fit: BoxFit.contain,
+          alignment: Alignment.center,
+          errorBuilder: (context, error, stackTrace) =>
+              const _BannerImageFallback(),
+        );
+
+        return Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            gradient: const LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [kPrimaryDark, kPrimary, kPrimaryLight],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: kPrimaryDark.withValues(alpha: 0.30),
+                blurRadius: 22,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -60,
+                top: -80,
+                child: _Circle(
+                  size: 220,
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
+              ),
+              Positioned(
+                left: -40,
+                bottom: -90,
+                child: _Circle(
+                  size: 190,
+                  color: Colors.white.withValues(alpha: 0.06),
+                ),
+              ),
+              const Positioned(
+                right: 40,
+                top: 20,
+                child: Icon(Icons.auto_awesome, color: Colors.white54, size: 22),
+              ),
+              const Positioned(
+                right: 18,
+                bottom: 30,
+                child: Icon(Icons.auto_awesome, color: Colors.white38, size: 16),
+              ),
+              if (wide)
+                SizedBox(
+                  height: 260,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 11,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(32, 20, 8, 20),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: text,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        flex: 10,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(0, 14, 24, 14),
+                          child: image,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: text,
+                      ),
+                    ),
+                    SizedBox(
+                      height: 170,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+                        child: image,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Tampil kalau file foto banner belum ada di assets.
+class _BannerImageFallback extends StatelessWidget {
+  const _BannerImageFallback();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 150,
+        height: 150,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.16),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.ramen_dining, size: 76, color: Colors.white),
       ),
     );
   }
@@ -582,120 +727,32 @@ class _Circle extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Kartu kategori (ikon + nama + jumlah menu)
+// Empat keunggulan
 // ---------------------------------------------------------------------------
 
-class _CategoryTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final int count;
-  final bool selected;
-  final VoidCallback onTap;
+class _FeatureRow extends StatelessWidget {
+  const _FeatureRow();
 
-  const _CategoryTile({
-    required this.icon,
-    required this.label,
-    required this.count,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(18);
-
-    return Padding(
-      padding: const EdgeInsets.only(right: 12),
-      child: SizedBox(
-        width: 96,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            boxShadow: [
-              BoxShadow(
-                color: kPrimaryDark.withValues(alpha: selected ? 0.25 : 0.10),
-                blurRadius: 12,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Material(
-            color: selected ? kPrimary : Colors.white,
-            borderRadius: radius,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? Colors.white.withValues(alpha: 0.22)
-                            : kSageLight,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        icon,
-                        size: 22,
-                        color: selected ? Colors.white : kPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: selected ? Colors.white : kTextDark,
-                      ),
-                    ),
-                    Text(
-                      '$count menu',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: selected ? Colors.white70 : kTextMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Tiga langkah memesan
-// ---------------------------------------------------------------------------
-
-class _HowToOrder extends StatelessWidget {
-  const _HowToOrder();
-
-  static const List<(IconData, String, String)> _steps = [
+  static const List<(IconData, String, String)> _items = [
     (
-      Icons.restaurant_menu,
-      'Pilih menu',
-      'Tentukan makanan dan jumlah porsinya.',
+      Icons.calendar_month_outlined,
+      'Jadwal Fleksibel',
+      'Atur waktu kirim sesuai kebutuhanmu',
     ),
     (
-      Icons.event_available,
-      'Atur jadwal',
-      'Pesan minimal H-$kMinDaysAhead sebelum tanggal kirim.',
+      Icons.verified_user_outlined,
+      'Kualitas Terjamin',
+      'Bahan segar, masakan higienis & rumahan',
     ),
     (
-      Icons.payments_outlined,
-      'Bayar & pantau',
-      'Transfer, lalu pantau status pesananmu.',
+      Icons.delivery_dining_outlined,
+      'Antar Tepat Waktu',
+      'Pengiriman sesuai jadwal yang dipilih',
+    ),
+    (
+      Icons.headset_mic_outlined,
+      'Siap Membantu',
+      'Chat langsung dengan penjual',
     ),
   ];
 
@@ -703,53 +760,25 @@ class _HowToOrder extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final wide = constraints.maxWidth > 640;
+        final columns = constraints.maxWidth >= 900 ? 4 : 2;
+        final compact = constraints.maxWidth < 560;
+        const gap = 12.0;
+        final itemWidth = (constraints.maxWidth - gap * (columns - 1)) / columns;
 
-        final cards = [
-          for (var i = 0; i < _steps.length; i++)
-            _StepCard(
-              vertical: wide,
-              icon: _steps[i].$1,
-              title: _steps[i].$2,
-              text: _steps[i].$3,
-            ),
-        ];
-
-        final header = const Padding(
-          padding: EdgeInsets.only(bottom: 14),
-          child: SectionHeader(
-            title: 'Cara Pesan',
-            subtitle: 'Tiga langkah mudah untuk memesan',
-            centered: true,
-          ),
-        );
-
-        if (wide) {
-          return Column(
-            children: [
-              header,
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < cards.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 14),
-                      Expanded(child: cards[i]),
-                    ],
-                  ],
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final item in _items)
+              SizedBox(
+                width: itemWidth,
+                child: _FeatureCard(
+                  vertical: compact,
+                  icon: item.$1,
+                  title: item.$2,
+                  text: item.$3,
                 ),
               ),
-            ],
-          );
-        }
-
-        return Column(
-          children: [
-            header,
-            for (var i = 0; i < cards.length; i++) ...[
-              if (i > 0) const SizedBox(height: 10),
-              cards[i],
-            ],
           ],
         );
       },
@@ -757,13 +786,13 @@ class _HowToOrder extends StatelessWidget {
   }
 }
 
-class _StepCard extends StatelessWidget {
+class _FeatureCard extends StatelessWidget {
   final bool vertical;
   final IconData icon;
   final String title;
   final String text;
 
-  const _StepCard({
+  const _FeatureCard({
     required this.vertical,
     required this.icon,
     required this.title,
@@ -772,64 +801,113 @@ class _StepCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconBox = Container(
-      width: vertical ? 60 : 46,
-      height: vertical ? 60 : 46,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [kPrimaryLight, kPrimary],
-        ),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(icon, color: Colors.white, size: vertical ? 30 : 24),
-    );
+    final iconWidget = Icon(icon, color: kPrimary, size: vertical ? 28 : 32);
 
     final titleText = Text(
       title,
-      textAlign: vertical ? TextAlign.center : TextAlign.start,
       style: const TextStyle(
-        fontWeight: FontWeight.w800,
-        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        fontSize: 14,
         color: kTextDark,
       ),
     );
 
     final bodyText = Text(
       text,
-      textAlign: vertical ? TextAlign.center : TextAlign.start,
-      style: const TextStyle(color: kTextMuted, fontSize: 13, height: 1.35),
+      style: const TextStyle(color: kTextMuted, fontSize: 12, height: 1.3),
     );
 
-    if (vertical) {
-      return AppCard(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-        child: Column(
-          children: [
-            iconBox,
-            const SizedBox(height: 12),
-            titleText,
-            const SizedBox(height: 4),
-            bodyText,
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: vertical
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                iconWidget,
+                const SizedBox(height: 8),
+                titleText,
+                const SizedBox(height: 2),
+                bodyText,
+              ],
+            )
+          : Row(
+              children: [
+                iconWidget,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [titleText, const SizedBox(height: 2), bodyText],
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Pil kategori
+// ---------------------------------------------------------------------------
+
+class _CategoryPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _CategoryPill({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: kPrimaryDark.withValues(alpha: selected ? 0.28 : 0.10),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
           ],
         ),
-      );
-    }
-
-    return AppCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          iconBox,
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [titleText, const SizedBox(height: 2), bodyText],
+        child: Material(
+          color: selected ? kPrimaryDark : Colors.white.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(30),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    size: 20,
+                    color: selected ? Colors.white : kPrimaryDark,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: selected ? Colors.white : kTextDark,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

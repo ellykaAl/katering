@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/app_theme.dart';
 import '../../core/brand.dart';
+import '../../core/constants.dart';
 import '../../core/format.dart';
 import '../account/account_page.dart';
 import '../cart/cart_page.dart';
@@ -15,7 +16,7 @@ const double _kWideBreakpoint = 900;
 
 /// Kerangka utama setelah login: halaman aktif + navigasi.
 /// Layar sempit (HP) memakai navigasi bawah, layar lebar (web/tablet)
-/// memakai navigasi samping.
+/// memakai panel navigasi di sisi kiri.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -54,38 +55,11 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       body: wide
           ? Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                NavigationRail(
+                _SideBar(
                   selectedIndex: _index,
-                  onDestinationSelected: (i) => setState(() => _index = i),
-                  labelType: NavigationRailLabelType.all,
-                  minWidth: 88,
-                  leading: const Padding(
-                    padding: EdgeInsets.fromLTRB(0, 20, 0, 16),
-                    child: _RailLogo(),
-                  ),
-                  destinations: const [
-                    NavigationRailDestination(
-                      icon: Icon(Icons.storefront_outlined),
-                      selectedIcon: Icon(Icons.storefront),
-                      label: Text('Beranda'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.receipt_long_outlined),
-                      selectedIcon: Icon(Icons.receipt_long),
-                      label: Text('Pesanan'),
-                    ),
-                    NavigationRailDestination(
-                      icon: _ChatNavIcon(icon: Icons.chat_bubble_outline),
-                      selectedIcon: _ChatNavIcon(icon: Icons.chat_bubble),
-                      label: Text('Chat'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.person_outline),
-                      selectedIcon: Icon(Icons.person),
-                      label: Text('Akun'),
-                    ),
-                  ],
+                  onSelected: (i) => setState(() => _index = i),
                 ),
                 Expanded(child: content),
               ],
@@ -123,30 +97,278 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-/// Logo bulat di bagian atas navigasi samping.
-class _RailLogo extends StatelessWidget {
-  const _RailLogo();
+// ---------------------------------------------------------------------------
+// Panel navigasi kiri (layar lebar)
+// ---------------------------------------------------------------------------
+
+class _SideBar extends StatelessWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  const _SideBar({required this.selectedIndex, required this.onSelected});
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: kAppName,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 0, 16),
       child: Container(
-        width: 46,
-        height: 46,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [kPrimaryLight, kPrimaryDark],
-          ),
-          shape: BoxShape.circle,
+        width: 224,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.88),
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: kPrimaryDark.withValues(alpha: 0.12),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
-        child: const Icon(Icons.restaurant, color: Colors.white, size: 24),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Kartu pre-order disembunyikan kalau layar kurang tinggi.
+            final showPromo = constraints.maxHeight > 600;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const _SideBarLogo(),
+                const SizedBox(height: 28),
+                _SideBarItem(
+                  icon: Icons.home_outlined,
+                  selectedIcon: Icons.home_rounded,
+                  label: 'Beranda',
+                  selected: selectedIndex == 0,
+                  onTap: () => onSelected(0),
+                ),
+                _SideBarItem(
+                  icon: Icons.receipt_long_outlined,
+                  selectedIcon: Icons.receipt_long,
+                  label: 'Pesanan',
+                  selected: selectedIndex == 1,
+                  onTap: () => onSelected(1),
+                ),
+                _SideBarItem(
+                  icon: Icons.chat_bubble_outline,
+                  selectedIcon: Icons.chat_bubble,
+                  label: 'Chat',
+                  selected: selectedIndex == 2,
+                  onTap: () => onSelected(2),
+                  trailing: const _UnreadPill(),
+                ),
+                _SideBarItem(
+                  icon: Icons.person_outline,
+                  selectedIcon: Icons.person,
+                  label: 'Akun',
+                  selected: selectedIndex == 3,
+                  onTap: () => onSelected(3),
+                ),
+                const Spacer(),
+                if (showPromo) const _PromoCard(),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 }
+
+class _SideBarLogo extends StatelessWidget {
+  const _SideBarLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [kPrimaryLight, kPrimaryDark],
+            ),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: const Icon(Icons.restaurant, color: Colors.white, size: 26),
+        ),
+        const SizedBox(width: 10),
+        const Expanded(
+          child: Text(
+            kAppName,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 15.5,
+              height: 1.15,
+              fontWeight: FontWeight.w800,
+              color: kTextDark,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SideBarItem extends StatelessWidget {
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget? trailing;
+
+  const _SideBarItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        color: selected ? kSageLight : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              children: [
+                Icon(
+                  selected ? selectedIcon : icon,
+                  size: 24,
+                  color: selected ? kPrimaryDark : kTextMuted,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: selected ? kPrimaryDark : kTextMuted,
+                    ),
+                  ),
+                ),
+                if (trailing != null) trailing!,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lencana pink berisi jumlah pesan chat yang belum dibaca.
+class _UnreadPill extends StatefulWidget {
+  const _UnreadPill();
+
+  @override
+  State<_UnreadPill> createState() => _UnreadPillState();
+}
+
+class _UnreadPillState extends State<_UnreadPill> {
+  late final Stream<int> _unread;
+
+  @override
+  void initState() {
+    super.initState();
+    _unread = ChatService.instance.unreadCount();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<int>(
+      stream: _unread,
+      builder: (context, snap) {
+        final count = snap.data ?? 0;
+        if (count <= 0) return const SizedBox.shrink();
+        return Container(
+          constraints: const BoxConstraints(minWidth: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+          decoration: BoxDecoration(
+            color: kAccent,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            '$count',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Kartu pengingat pre-order di bagian bawah panel kiri.
+class _PromoCard extends StatelessWidget {
+  const _PromoCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [kSageLight, kSage50],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: const [
+              Icon(Icons.room_service_outlined, size: 64, color: kPrimary),
+              Positioned(
+                right: -22,
+                top: -6,
+                child: Icon(Icons.auto_awesome, size: 20, color: kPrimaryLight),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Pre-order',
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+              color: kPrimaryDark,
+            ),
+          ),
+          const Text(
+            'H-$kMinDaysAhead sebelum jadwal kirim',
+            style: TextStyle(fontSize: 13.5, color: kTextDark, height: 1.3),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Navigasi bawah (HP) dan bar keranjang
+// ---------------------------------------------------------------------------
 
 /// Ikon chat dengan lencana jumlah pesan belum dibaca.
 class _ChatNavIcon extends StatefulWidget {

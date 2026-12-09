@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 const String kAppName = 'Katering Rumahan';
 const String kTagline = 'Hidangan rumahan untuk setiap acara';
 const String kHeroSubtitle =
-    'Pesan pre-order, pilih jadwal, dan kami antar tepat waktu ke alamatmu.';
+    'Pilih menu, atur jadwal pengiriman, dan pantau pesananmu.';
 
 // ---------- Gambar latar seluruh aplikasi ----------
 
@@ -19,3 +19,11 @@ const Color kBackgroundTint = Color(0xFFF4F7FC);
 /// total (jadi putih kebiruan polos). Naikkan kalau teks sulit dibaca, turunkan kalau
 /// ingin gambarnya lebih terlihat.
 const double kBackgroundOverlayOpacity = 0.3;
+
+// ---------- Foto di banner beranda ----------
+
+/// Foto di sisi kanan banner biru. Untuk mengganti, timpa file ini dengan foto
+/// lain (nama sama), atau ubah teks di bawah sesuai nama file barumu.
+/// Paling bagus PNG dengan latar transparan, rasio sekitar 3:2
+/// (contoh 1200 x 800 piksel). Kalau file tidak ada, banner menampilkan ikon.
+const String kBannerAsset = 'assets/images/banner.jpg';
