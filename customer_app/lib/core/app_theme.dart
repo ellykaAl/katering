@@ -2,18 +2,19 @@ import 'package:flutter/material.dart';
 import 'app_background.dart';
 
 // ---------- Palet warna ----------
-const Color kCream = Color(0xFFF4F7FC);
+const Color kCream = Color(0xFFF2F6FD);
 const Color kSurface = Colors.white;
-const Color kPrimary = Color(0xFF4A6491); // biru denim
-const Color kPrimaryDark = Color(0xFF324668);
-const Color kSageLight = Color(0xFFDEE7F6);
-const Color kSage50 = Color(0xFFF2F5FB);
+const Color kPrimary = Color(0xFF2F6BCB); // biru utama (tombol, harga, judul)
+const Color kPrimaryLight = Color(0xFF5B93E8); // biru muda untuk gradasi
+const Color kPrimaryDark = Color(0xFF1E4C9A);
+const Color kSageLight = Color(0xFFDCE8FA); // biru sangat muda (latar ikon)
+const Color kSage50 = Color(0xFFF0F5FD);
 const Color kAccent = Color(0xFFD9607E); // pink, senada dengan latar
 const Color kAccentLight = Color(0xFFFCE4EA);
 const Color kTextDark = Color(0xFF252B3A);
 const Color kTextMuted = Color(0xFF636B7D);
-const Color kBorder = Color(0xFFE0E6F1);
-const Color kBorderStrong = Color(0xFFC5CFE0);
+const Color kBorder = Color(0xFFE0E8F5);
+const Color kBorderStrong = Color(0xFFC3D0E6);
 
 ThemeData buildAppTheme() {
   final scheme = ColorScheme.fromSeed(
@@ -63,7 +64,7 @@ ThemeData buildAppTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 48),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: const StadiumBorder(),
         textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
       ),
     ),
@@ -72,7 +73,7 @@ ThemeData buildAppTheme() {
         minimumSize: const Size(0, 48),
         foregroundColor: kPrimary,
         side: const BorderSide(color: kBorderStrong),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: const StadiumBorder(),
         textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
       ),
     ),
@@ -107,6 +108,22 @@ ThemeData buildAppTheme() {
         final selected = states.contains(WidgetState.selected);
         return IconThemeData(color: selected ? kPrimaryDark : kTextMuted);
       }),
+    ),
+    navigationRailTheme: const NavigationRailThemeData(
+      backgroundColor: kSurface,
+      indicatorColor: kSageLight,
+      selectedIconTheme: IconThemeData(color: kPrimaryDark),
+      unselectedIconTheme: IconThemeData(color: kTextMuted),
+      selectedLabelTextStyle: TextStyle(
+        color: kPrimaryDark,
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+      ),
+      unselectedLabelTextStyle: TextStyle(
+        color: kTextMuted,
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,

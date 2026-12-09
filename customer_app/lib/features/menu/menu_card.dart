@@ -5,7 +5,7 @@ import '../../shared/app_widgets.dart';
 import '../../shared/menu_image.dart';
 import 'menu_model.dart';
 
-/// Kartu menu di beranda: foto, nama, deskripsi, harga, dan tombol tambah cepat.
+/// Kartu menu di beranda: foto, nama, deskripsi, harga, dan tombol "Tambah".
 class MenuCard extends StatelessWidget {
   final Menu menu;
   final VoidCallback onTap;
@@ -29,7 +29,7 @@ class MenuCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AspectRatio(
-            aspectRatio: 1.15,
+            aspectRatio: 1.2,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -51,7 +51,7 @@ class MenuCard extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -62,6 +62,7 @@ class MenuCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
+                      color: kTextDark,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -74,41 +75,39 @@ class MenuCard extends StatelessWidget {
                     style: const TextStyle(fontSize: 12.5, color: kTextMuted),
                   ),
                   const Spacer(),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          formatRupiah(menu.price),
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: kPrimary,
-                          ),
-                        ),
-                      ),
-                      if (menu.isAvailable)
-                        Tooltip(
-                          message: 'Tambah $minQty porsi ke keranjang',
-                          child: Material(
-                            color: kPrimary,
-                            shape: const CircleBorder(),
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              onTap: onQuickAdd,
-                              child: const Padding(
-                                padding: EdgeInsets.all(6),
-                                child: Icon(Icons.add,
-                                    size: 20, color: Colors.white),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
+                  Text(
+                    formatRupiah(menu.price),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: kPrimary,
+                    ),
                   ),
-                  const SizedBox(height: 4),
                   Text(
                     'Min. $minQty porsi',
                     style: const TextStyle(fontSize: 11.5, color: kTextMuted),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Tooltip(
+                      message: 'Tambah $minQty porsi ke keranjang',
+                      child: FilledButton.tonalIcon(
+                        onPressed: menu.isAvailable ? onQuickAdd : null,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 38),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          backgroundColor: kSageLight,
+                          foregroundColor: kPrimaryDark,
+                          textStyle: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                        icon: const Icon(Icons.add_shopping_cart, size: 17),
+                        label: Text(menu.isAvailable ? 'Tambah' : 'Habis'),
+                      ),
+                    ),
                   ),
                 ],
               ),

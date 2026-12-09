@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
 
-/// Kartu putih dengan sudut membulat dan garis tepi tipis.
+/// Kartu putih dengan sudut membulat, garis tepi tipis, dan bayangan lembut.
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -18,16 +18,32 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: color ?? Colors.white,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: kBorder),
+    final radius = BorderRadius.circular(20);
+
+    // Bayangan ada di lapisan luar, sedangkan Material di dalamnya memotong
+    // isi kartu (foto, efek tekan) mengikuti sudut membulat.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: kPrimaryDark.withValues(alpha: 0.10),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(padding: padding, child: child),
+      child: Material(
+        color: color ?? Colors.white,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: const BorderSide(color: kBorder),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
   }
@@ -37,26 +53,35 @@ class AppCard extends StatelessWidget {
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
+  final bool centered;
 
-  const SectionHeader({super.key, required this.title, this.subtitle});
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.centered = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment:
+          centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
         Text(
           title,
+          textAlign: centered ? TextAlign.center : TextAlign.start,
           style: const TextStyle(
-            fontSize: 20,
+            fontSize: 22,
             fontWeight: FontWeight.w800,
-            color: kTextDark,
+            color: kPrimaryDark,
           ),
         ),
         if (subtitle != null) ...[
           const SizedBox(height: 2),
           Text(
             subtitle!,
+            textAlign: centered ? TextAlign.center : TextAlign.start,
             style: const TextStyle(fontSize: 13.5, color: kTextMuted),
           ),
         ],
