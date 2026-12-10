@@ -1,16 +1,66 @@
 @import "tailwindcss";
 
+/*
+  Palet warna disamakan dengan aplikasi pelanggan (customer_app).
+  Nama "sage" dipertahankan supaya semua halaman lama otomatis ikut
+  berubah warna, padahal isinya sekarang biru.
+*/
 @theme {
-  --color-cream: #faf6ee;
-  --color-sage-50: #f3f6f2;
-  --color-sage-100: #e3ebe1;
-  --color-sage-500: #8fa98b;
-  --color-sage-600: #6f8c6b;
-  --color-sage-700: #587356;
+  --color-cream: #f2f6fd;
+  --color-sage-50: #f0f5fd;
+  --color-sage-100: #dce8fa;
+  --color-sage-500: #5b93e8;
+  --color-sage-600: #2f6bcb;
+  --color-sage-700: #1e4c9a;
+  --color-accent: #d9607e;
+  --color-accent-light: #fce4ea;
+}
+
+:root {
+  /* Warna lapisan di atas gambar latar (R G B) dan ketebalannya.
+     0 = gambar tampil penuh, 1 = tertutup total. */
+  --bg-tint: 244 247 252;
+  --bg-overlay: 0.3;
+}
+
+html {
+  background-color: rgb(var(--bg-tint));
 }
 
 body {
   margin: 0;
-  background-color: var(--color-cream);
-  color: #292524;
+  background: transparent;
+  color: #252b3a;
+}
+
+/*
+  Gambar latar seluruh halaman.
+  Ganti gambarnya dengan menimpa file src/assets/background.jpg.
+*/
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(
+      rgb(var(--bg-tint) / var(--bg-overlay)),
+      rgb(var(--bg-tint) / var(--bg-overlay))
+    ),
+    url("./assets/background.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Kartu putih di semua halaman: sudut lebih bulat dan bayangan lembut. */
+main .rounded-xl.bg-white {
+  border-radius: 1.25rem;
+  border-color: #e0e8f5;
+  box-shadow: 0 6px 16px rgb(30 76 154 / 0.1);
+}
+
+/* Checkbox mengikuti warna utama. */
+input[type="checkbox"] {
+  accent-color: var(--color-sage-600);
 }

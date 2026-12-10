@@ -1,7 +1,23 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Clock, ShoppingBag, Wallet } from 'lucide-react'
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  Hand,
+  ShoppingBag,
+  Sparkles,
+  Utensils,
+  Wallet,
+} from 'lucide-react'
+import { useAuth } from '../context/useAuth'
 import { useOrders } from '../lib/useOrders'
+import {
+  BANNER_URL,
+  HERO_BADGE,
+  HERO_SUBTITLE,
+  HERO_TITLE,
+} from '../brand'
 import {
   ACTIVE_STATUSES,
   ALL_STATUSES,
@@ -39,21 +55,72 @@ function StatCard({
 }) {
   return (
     <div className="rounded-xl border border-stone-200 bg-white p-5">
-      <div className="mb-3 flex items-center gap-2 text-stone-500">
-        {icon}
-        <span className="text-sm">{label}</span>
+      <div className="mb-3 flex items-center gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sage-100 text-sage-700">
+          {icon}
+        </span>
+        <span className="text-sm text-[#636b7d]">{label}</span>
       </div>
-      <p className="text-2xl font-bold">{value}</p>
-      <p className="mt-1 text-xs text-stone-500">{hint}</p>
+      <p className="text-2xl font-extrabold">{value}</p>
+      <p className="mt-1 text-xs text-[#636b7d]">{hint}</p>
     </div>
   )
 }
 
+/** Banner biru di bagian atas, sama seperti beranda aplikasi pelanggan. */
+function HeroBanner() {
+  return (
+    <section className="relative mb-6 overflow-hidden rounded-[28px] bg-linear-to-r from-sage-700 via-sage-600 to-sage-500 text-white shadow-[0_10px_22px_rgba(30,76,154,0.30)]">
+      <div className="pointer-events-none absolute -right-14 -top-20 h-56 w-56 rounded-full bg-white/10" />
+      <div className="pointer-events-none absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-white/10" />
+
+      <div className="relative flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="flex-1">
+          <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-1.5 text-xs font-semibold">
+            <Sparkles size={14} />
+            {HERO_BADGE}
+          </span>
+          <h2 className="text-2xl font-extrabold leading-tight sm:text-4xl">
+            {HERO_TITLE}
+          </h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/90">
+            {HERO_SUBTITLE}
+          </p>
+          <Link
+            to="/pesanan"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-sage-700 hover:bg-sage-50"
+          >
+            Lihat Pesanan
+            <ArrowRight size={18} />
+          </Link>
+        </div>
+
+        <div className="flex shrink-0 items-center justify-center self-center">
+          {BANNER_URL ? (
+            <img
+              src={BANNER_URL}
+              alt=""
+              className="h-36 w-auto max-w-full object-contain sm:h-48"
+            />
+          ) : (
+            <div className="flex h-32 w-32 items-center justify-center rounded-full bg-white/15 sm:h-36 sm:w-36">
+              <Utensils size={64} />
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function DashboardPage() {
+  const { adminName } = useAuth()
   const { orders, loading, error } = useOrders()
   const [period, setPeriod] = useState<Period>('semua')
   const [now] = useState(() => new Date())
   const todayKey = dateKey(now)
+
+  const firstName = adminName.trim().split(' ')[0] || 'Admin'
 
   const inPeriod = useMemo(() => {
     if (period === 'semua') return orders
@@ -123,18 +190,21 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-6xl">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Dashboard</h1>
-          <p className="text-sm text-stone-500">
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold">
+            Halo, {firstName}
+            <Hand size={22} className="text-amber-400" />
+          </h1>
+          <p className="text-sm text-[#636b7d]">
             Ringkasan pesanan, diperbarui otomatis.
           </p>
         </div>
 
-        <label className="text-xs text-stone-500">
+        <label className="text-xs text-[#636b7d]">
           Periode (berdasarkan tanggal pesanan dibuat)
           <select
             value={period}
             onChange={(e) => setPeriod(e.target.value as Period)}
-            className="mt-1 block rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 outline-none focus:border-sage-600"
+            className="mt-1 block rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 outline-none focus:border-sage-600"
           >
             {(Object.keys(PERIOD_LABEL) as Period[]).map((p) => (
               <option key={p} value={p}>
@@ -144,6 +214,8 @@ export default function DashboardPage() {
           </select>
         </label>
       </div>
+
+      <HeroBanner />
 
       {error && (
         <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -158,7 +230,7 @@ export default function DashboardPage() {
           {waiting > 0 && (
             <Link
               to="/pesanan"
-              className="mb-5 block rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800 hover:bg-blue-100"
+              className="mb-5 block rounded-2xl border border-sage-100 bg-sage-50 px-4 py-3 text-sm text-sage-700 hover:bg-sage-100"
             >
               <span className="font-semibold">{waiting} pembayaran</span>{' '}
               menunggu verifikasi. Klik untuk membuka daftar pesanan.
@@ -167,25 +239,25 @@ export default function DashboardPage() {
 
           <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard
-              icon={<ShoppingBag size={18} />}
+              icon={<ShoppingBag size={20} />}
               label="Total pesanan"
               value={String(inPeriod.length)}
               hint="Semua status, termasuk dibatalkan"
             />
             <StatCard
-              icon={<Wallet size={18} />}
+              icon={<Wallet size={20} />}
               label="Pendapatan"
               value={formatRupiah(stats.revenue)}
               hint="Dari pesanan yang pembayarannya sudah terverifikasi"
             />
             <StatCard
-              icon={<Clock size={18} />}
+              icon={<Clock size={20} />}
               label="Pesanan aktif"
               value={String(stats.active)}
               hint="Belum selesai dan belum dibatalkan"
             />
             <StatCard
-              icon={<Check size={18} />}
+              icon={<Check size={20} />}
               label="Pesanan selesai"
               value={String(stats.done)}
               hint="Sudah dikirim dan selesai"
@@ -195,10 +267,10 @@ export default function DashboardPage() {
           <div className="grid gap-4 lg:grid-cols-2">
             <section className="rounded-xl border border-stone-200 bg-white p-5">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-semibold">Pengiriman terdekat</h2>
+                <h2 className="font-bold">Pengiriman terdekat</h2>
                 <Link
                   to="/jadwal"
-                  className="text-sm font-medium text-sage-700 hover:underline"
+                  className="text-sm font-semibold text-sage-700 hover:underline"
                 >
                   Lihat jadwal
                 </Link>
@@ -234,7 +306,7 @@ export default function DashboardPage() {
             </section>
 
             <section className="rounded-xl border border-stone-200 bg-white p-5">
-              <h2 className="mb-3 font-semibold">Pesanan per status</h2>
+              <h2 className="mb-3 font-bold">Pesanan per status</h2>
               <ul className="space-y-2">
                 {ALL_STATUSES.map((s) => {
                   const count = stats.byStatus[s] ?? 0
@@ -244,7 +316,7 @@ export default function DashboardPage() {
                         <span>{s}</span>
                         <span className="font-medium">{count}</span>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-stone-100">
+                      <div className="h-2 overflow-hidden rounded-full bg-sage-50">
                         <div
                           className="h-full rounded-full bg-sage-500"
                           style={{ width: `${(count / maxStatusCount) * 100}%` }}
@@ -257,7 +329,7 @@ export default function DashboardPage() {
             </section>
 
             <section className="rounded-xl border border-stone-200 bg-white p-5 lg:col-span-2">
-              <h2 className="mb-3 font-semibold">Menu terlaris (porsi)</h2>
+              <h2 className="mb-3 font-bold">Menu terlaris (porsi)</h2>
               {stats.topMenus.length === 0 ? (
                 <p className="text-sm text-stone-500">Belum ada data.</p>
               ) : (
@@ -279,7 +351,7 @@ export default function DashboardPage() {
             </section>
           </div>
 
-          <p className="mt-4 text-xs text-stone-500">
+          <p className="mt-4 text-xs text-[#636b7d]">
             Dihitung dari maksimal 500 pesanan terbaru.
           </p>
         </>
