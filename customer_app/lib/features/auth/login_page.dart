@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../../auth_service.dart';
 import '../../core/app_theme.dart';
-import '../../core/brand.dart';
 
 /// Seberapa buram latar di belakang kartu. Naikkan untuk efek kaca lebih kuat.
 const double _kGlassBlur = 20;
