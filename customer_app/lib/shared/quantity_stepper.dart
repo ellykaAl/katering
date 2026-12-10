@@ -63,6 +63,8 @@ class QuantityStepper extends StatelessWidget {
       },
     );
 
+    controller.dispose();
+
     if (result != null) onChanged(result);
   }
 
@@ -79,13 +81,21 @@ class QuantityStepper extends StatelessWidget {
         InkWell(
           onTap: () => _editManually(context),
           borderRadius: BorderRadius.circular(8),
-          child: Container(
+          // Tidak memakai Container(alignment: ...) karena widget itu
+          // melebar memenuhi ruang yang tersedia, dan itu membuat bilah
+          // bawah di halaman detail menu setinggi layar.
+          child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 44),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            alignment: Alignment.center,
-            child: Text(
-              '$value',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Text(
+                '$value',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
             ),
           ),
         ),
