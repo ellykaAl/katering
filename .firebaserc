@@ -1,0 +1,18 @@
+{
+  "projects": {
+  "default": "kateringappal"
+},
+  "targets": {
+    "kateringappal": {
+      "hosting": {
+        "admin": [
+          "kateringappal"
+        ],
+        "customer": [
+          "kateringappal-customer"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
